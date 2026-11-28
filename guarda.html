@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de Guarda — Revisión de Permisos | UNIMINUTO</title>
+    <script>
+        if (sessionStorage.getItem('guarda_auth') !== 'true') {
+            window.location.href = 'index.html';
+        }
+    </script>
+    <style>
+        :root {
+            --uni-blue: #003366;
+            --uni-dark: #0A2540;
+            --uni-yellow: #F2A900;
+            --guard-teal: #0F766E;
+            --bg-light: #F4F7FA;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            color: #1E293B;
+        }
+
+        .navbar {
+            background-color: var(--guard-teal);
+            color: white;
+            padding: 14px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .brand-bar {
+            width: 4px;
+            height: 22px;
+            background-color: var(--uni-yellow);
+            border-radius: 2px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .user-pill {
+            background: rgba(255, 255, 255, 0.18);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background-color: white;
+            color: var(--guard-teal);
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-logout:hover {
+            background-color: #F0FDFA;
+        }
+
+        .dashboard-container {
+            max-width: 1320px;
+            margin: 25px auto;
+            padding: 0 25px;
+        }
+
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            color: var(--uni-dark);
+            font-size: 1.55rem;
+            margin: 0 0 4px 0;
+        }
+
+        .page-header p {
+            color: #64748B;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .summary-box {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .summary-box span {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748B;
+            margin-bottom: 6px;
+        }
+
+        .summary-box h2 {
+            margin: 0;
+            font-size: 1.7rem;
+            color: var(--uni-dark);
+        }
+
+        .card-panel {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 10px 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+        }
+
+        .select-estado {
+            padding: 10px 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            background: white;
+            color: #1E293B;
+            cursor: pointer;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 980px;
+        }
+
+        th {
+            background-color: #F8FAFC;
+            color: #475569;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #E2E8F0;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #F1F5F9;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+
+        tr:hover {
+            background-color: #F8FAFC;
+        }
+
+        .badge {
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-aprobado {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .badge-denegado {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .badge-gray {
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .badge-na {
+            background: #F3F4F6;
+            color: #6B7280;
+            font-style: italic;
+        }
+
+        .motivo-ia-denegado {
+            background: #FEF2F2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+            line-height: 1.35;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-aprobar {
+            background-color: #16A34A;
+            color: white;
+            border: none;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-aprobar:hover {
+            background-color: #15803D;
+        }
+
+        .btn-denegar {
+            background-color: #DC2626;
+            color: white;
+            border: none;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-denegar:hover {
+            background-color: #B91C1C;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-bar"></div>
+            <span>UNIMINUTO</span>
+            <span style="font-weight: 400; font-size: 0.9rem; opacity: 0.9;">| Perfil de Guarda — Control de
+                Permisos</span>
+        </div>
+        <div class="nav-actions">
+            <span class="user-pill" id="nombreGuarda">👮‍♂️ Guarda</span>
+            <button class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <div class="page-header">
+            <h1>REVISIÓN DE PERMISOS VEHICULARES</h1>
+            <p>Visualiza las solicitudes de acceso y actualiza el estado a <strong>Aprobado</strong> o
+                <strong>Denegado</strong> en tiempo real.
+            </p>
+        </div>
+
+        <div class="summary-row">
+            <div class="summary-box">
+                <span>PERMISOS REGISTRADOS</span>
+                <h2 id="cntTotal">0</h2>
+            </div>
+            <div class="summary-box">
+                <span>APROBADOS</span>
+                <h2 id="cntAprobados" style="color: #166534;">0</h2>
+            </div>
+            <div class="summary-box">
+                <span>DENEGADOS</span>
+                <h2 id="cntDenegados" style="color: #991B1B;">0</h2>
+            </div>
+        </div>
+
+        <div class="card-panel">
+            <div class="toolbar">
+                <div class="filters">
+                    <input type="text" id="buscarPermiso" class="search-input"
+                        placeholder="🔍 Buscar por placa, documento, propietario o rol..." onkeyup="filtrarPermisos()">
+                    <select id="filtroEstado" class="select-estado" onchange="filtrarPermisos()">
+                        <option value="TODOS">📋 Todos los estados</option>
+                        <option value="aprobado">✅ Aprobado</option>
+                        <option value="denegado">⛔ Denegado</option>
+                    </select>
+                </div>
+                <span class="badge badge-aprobado">🟢 Tiempo Real Activo</span>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Placa</th>
+                            <th>Identificación</th>
+                            <th>Propietario</th>
+                            <th>Rol / Programa</th>
+                            <th>Vehículo</th>
+                            <th>Consulta IA (SOAT / RUNT)</th>
+                            <th>Estado Permiso</th>
+                            <th>Revisión de Guarda</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-permisos">
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: #64748B; padding: 25px;">Cargando permisos
+                                desde Firebase...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const nombreGuarda = sessionStorage.getItem('guarda_nombre') || 'Guarda de Seguridad';
+        document.getElementById('nombreGuarda').textContent = `👮‍♂️ ${nombreGuarda}`;
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBqxiuJ6YkbqBVzZQvMQUwWblhc4mxjJg0",
+            authDomain: "control-vehicular-uniminuto.firebaseapp.com",
+            projectId: "control-vehicular-uniminuto",
+            storageBucket: "control-vehicular-uniminuto.firebasestorage.app",
+            messagingSenderId: "323939858303",
+            appId: "1:323939858303:web:1b6d8402071f148a604c4a",
+            measurementId: "G-5PNB81G1HE"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const MOTIVO_DENEGADO_IA = "identificacion no corresponde o no esta activo el soat";
+
+        const tabla = document.getElementById("tabla-permisos");
+        let listaPermisos = [];
+
+        function normalizar(txt) {
+            return (txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function obtenerEstadoNormalizado(estadoRaw) {
+            const est = normalizar(estadoRaw);
+            if (est.includes("deneg") || est.includes("rechaz") || est.includes("no autoriz")) {
+                return "Denegado";
+            }
+            return "Aprobado";
+        }
+
+        onSnapshot(collection(db, "vehiculos"), (snapshot) => {
+            listaPermisos = [];
+            snapshot.forEach((documento) => {
+                const d = documento.data();
+                const estadoNorm = obtenerEstadoNormalizado(d.estado);
+                listaPermisos.push({
+                    id: documento.id,
+                    placa: d.placa || "N/A",
+                    tipoDoc: d.tipoDoc || "CC",
+                    numDoc: d.numDoc || "N/A",
+                    propietario: d.propietario || "Sin nombre",
+                    rol: d.rol || "Estudiante",
+                    areaPrograma: d.areaPrograma || "General",
+                    tipoVehiculo: d.tipoVehiculo || "Vehículo",
+                    estado: estadoNorm,
+                    motivoIA: d.motivoIA || (estadoNorm === "Denegado" ? MOTIVO_DENEGADO_IA : "")
+                });
+            });
+
+            actualizarContadores(listaPermisos);
+            filtrarPermisos();
+        });
+
+        function actualizarContadores(permisos) {
+            const aprobados = permisos.filter(p => p.estado === "Aprobado").length;
+            const denegados = permisos.filter(p => p.estado === "Denegado").length;
+
+            document.getElementById("cntTotal").textContent = permisos.length;
+            document.getElementById("cntAprobados").textContent = aprobados;
+            document.getElementById("cntDenegados").textContent = denegados;
+        }
+
+        function resumenDocumental(p) {
+            if (p.estado === "Denegado") {
+                return `<span class="motivo-ia-denegado">⚠️ ${p.motivoIA || MOTIVO_DENEGADO_IA}</span>`;
+            }
+            const t = normalizar(p.tipoVehiculo);
+            if (t.includes("bici") || t.includes("patineta")) {
+                return '<span class="badge badge-na">No aplica</span>';
+            }
+            return '<span class="badge badge-aprobado">✔ SOAT / RUNT OK (IA)</span>';
+        }
+
+        window.filtrarPermisos = function () {
+            const texto = normalizar(document.getElementById("buscarPermiso").value);
+            const filtroEst = document.getElementById("filtroEstado").value;
+
+            const filtrados = listaPermisos.filter(p => {
+                const coincideTexto =
+                    normalizar(p.placa).includes(texto) ||
+                    normalizar(p.numDoc).includes(texto) ||
+                    normalizar(p.propietario).includes(texto) ||
+                    normalizar(p.rol).includes(texto) ||
+                    normalizar(p.areaPrograma).includes(texto);
+
+                const estNorm = normalizar(p.estado);
+                const coincideEstado =
+                    filtroEst === "TODOS" ||
+                    (filtroEst === "aprobado" && estNorm === "aprobado") ||
+                    (filtroEst === "denegado" && estNorm === "denegado");
+
+                return coincideTexto && coincideEstado;
+            });
+
+            renderizarTabla(filtrados);
+        };
+
+        function renderizarTabla(permisos) {
+            tabla.innerHTML = "";
+
+            if (permisos.length === 0) {
+                tabla.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #64748B; padding: 25px;">No hay permisos que coincidan con el filtro.</td></tr>`;
+                return;
+            }
+
+            permisos.forEach((p) => {
+                const badgeEstado = p.estado === "Denegado"
+                    ? '<span class="badge badge-denegado">⛔ Denegado</span>'
+                    : '<span class="badge badge-aprobado">✅ Aprobado</span>';
+
+                const fila = document.createElement("tr");
+                fila.innerHTML = `
+          <td><strong>${p.placa}</strong></td>
+          <td><span class="badge badge-gray">${p.tipoDoc}: ${p.numDoc}</span></td>
+          <td>${p.propietario}</td>
+          <td><strong>${p.rol}</strong><br><small style="color:#64748B">${p.areaPrograma}</small></td>
+          <td>${p.tipoVehiculo}</td>
+          <td>${resumenDocumental(p)}</td>
+          <td>${badgeEstado}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-aprobar" onclick="cambiarEstadoPermiso('${p.id}', 'Aprobado')">Aprobar</button>
+              <button class="btn-denegar" onclick="cambiarEstadoPermiso('${p.id}', 'Denegado')">Denegar</button>
+            </div>
+          </td>
+        `;
+                tabla.appendChild(fila);
+            });
+        }
+
+        window.cambiarEstadoPermiso = async function (idDoc, nuevoEstado) {
+            try {
+                const payload = {
+                    estado: nuevoEstado,
+                    motivoIA: nuevoEstado === "Denegado" ? MOTIVO_DENEGADO_IA : ""
+                };
+                await updateDoc(doc(db, "vehiculos", idDoc), payload);
+            } catch (err) {
+                console.error("Error actualizando estado:", err);
+                alert("No se pudo actualizar el estado del permiso.");
+            }
+        };
+    </script>
+
+    <script>
+        function cerrarSesion() {
+            sessionStorage.removeItem('guarda_auth');
+            sessionStorage.removeItem('guarda_nombre');
+            window.location.href = 'index.html';
+        }
+    </script>
+
+</body>
+
+</html>
